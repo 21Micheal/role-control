@@ -5,6 +5,9 @@ class Middleware
     protected static array $map = [
         'auth'  => AuthMiddleware::class,
         'guest' => GuestMiddleware::class,
+        'csrf'  => CsrfMiddleware::class,
+        'role'  => RoleMiddleware::class,
+        
     ];
 
     public static function resolve(string $name): MiddlewareInterface

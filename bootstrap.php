@@ -12,14 +12,33 @@ foreach (glob(__DIR__ . '/app/Helpers/*.php') as $file) {
 require_once __DIR__ . '/vendor/autoload.php';
 
 /**
+ * Simple autoloader for app classes
+ */
+spl_autoload_register(function (string $class): void {
+    $baseDir = __DIR__ . '/app/';
+    $paths = [
+        'Core',
+        'Controllers',
+        'Models',
+        'Policies',
+        'Repositories',
+        'Services',
+        'Middleware',
+    ];
+
+    foreach ($paths as $path) {
+        $file = $baseDir . $path . '/' . $class . '.php';
+        if (file_exists($file)) {
+            require_once $file;
+            return;
+        }
+    }
+});
+
+/**
  * Core Classes
  */
 require_once __DIR__ . '/config/database.php'; // This file creates $pdo or $connection
-require_once __DIR__ . '/app/Core/DB.php';
-require_once __DIR__ . '/app/Core/Middleware.php';
-require_once __DIR__ . '/app/Core/Request.php';
-require_once __DIR__ . '/app/Core/Validator.php';
-require_once __DIR__ . '/app/Core/Auth.php';
 
 
 /**

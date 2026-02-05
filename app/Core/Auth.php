@@ -25,6 +25,10 @@ class Auth
 
         $_SESSION['user_id'] = $user['id'];
 
+        // Store user data in session for role checks
+        $user['roles'] = [$user['role']];
+        $_SESSION['user'] = $user;
+
         return true;
     }
 
@@ -50,11 +54,23 @@ class Auth
             return $user;
         }
 
+        // 1. Prefer session data if available (it already has 'roles')
+        if (isset($_SESSION['user'])) {
+            $user = $_SESSION['user'];
+            return $user;
+        }
+
+        // 2. Fallback to DB fetch and hydrate roles
         $db = DB::connect();
         $stmt = $db->prepare("SELECT * FROM users WHERE id = :id");
         $stmt->execute(['id' => self::id()]);
 
-        $user = $stmt->fetch();
+        $fetched = $stmt->fetch();
+
+        if ($fetched) {
+            $fetched['roles'] = [$fetched['role']];
+            $user = $fetched;
+        }
 
         return $user ?: null;
     }
@@ -62,6 +78,7 @@ class Auth
     public static function logout(): void
     {
         unset($_SESSION['user_id']);
+        unset($_SESSION['user']);
         session_regenerate_id(true);
     }
 }

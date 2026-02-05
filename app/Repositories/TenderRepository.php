@@ -2,23 +2,12 @@
 
 class TenderRepository
 {
-    public static function find(int $id): ?array
+    protected static function hydrate(array $data): array
     {
-        $stmt = DB::pdo()->prepare(
-            "SELECT * FROM tenders WHERE id = ?"
-        );
-        $stmt->execute([$id]);
-
-        $tender = $stmt->fetch();
-
-        if (!$tender) {
-            return null;
-        }
-
-        $tender['_type'] = 'Tender';
-
-        return $tender;
+        $data['_model'] = 'Tender';
+        return $data;
     }
+
 
     public static function approve(int $id): void
     {

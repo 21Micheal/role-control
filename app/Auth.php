@@ -19,3 +19,4 @@ function login(PDO $pdo, string $email, string $password): ?array
 
     return $user;
 }
+

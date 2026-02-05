@@ -5,41 +5,33 @@ class Policy
     public static function check(string $ability, array $resource): bool
     {
         $user = Auth::user();
-
         if (!$user) {
             return false;
         }
 
-        $policyClass = self::resolvePolicy($resource);
+        // GLOBAL policy (dashboards, system actions)
+        if (count($resource) === 1 && isset($resource['_model'])) {
+            $policy = $resource['_model'] . 'Policy';
+            require_once __DIR__ . "/../Policies/{$policy}.php";
 
-        if (!method_exists($policyClass, $ability)) {
-            throw new Exception(
-                "Policy [$policyClass] does not define [$ability]"
-            );
+            return $policy::$ability($user);
         }
 
-        return $policyClass::$ability($user, $resource);
+        // MODEL policy
+        $policy = self::discoverPolicy($resource);
+
+        return $policy::$ability($user, $resource);
     }
 
-    protected static function resolvePolicy(array $resource): string
+    protected static function discoverPolicy(array $resource): string
     {
-        if (!isset($resource['_type'])) {
-            throw new Exception(
-                'Cannot resolve policy: resource type missing'
-            );
+        if (!isset($resource['id']) || !isset($resource['_model'])) {
+            throw new InvalidArgumentException('Resource must have id and _model keys');
         }
 
-        $policyClass = $resource['_type'] . 'Policy';
-        $path = __DIR__ . "/../Policies/{$policyClass}.php";
+        $policy = $resource['_model'] . 'Policy';
+        require_once __DIR__ . "/../Policies/{$policy}.php";
 
-        if (!file_exists($path)) {
-            throw new Exception(
-                "Policy file not found for {$resource['_type']}"
-            );
-        }
-
-        require_once $path;
-
-        return $policyClass;
+        return $policy;
     }
 }

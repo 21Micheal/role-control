@@ -4,7 +4,7 @@ class CsrfMiddleware implements MiddlewareInterface
 {
     protected array $methods = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
-    public function handle(): void
+    public function handle(array $params = []): void
     {
         if (!in_array($_SERVER['REQUEST_METHOD'], $this->methods)) {
             return;
