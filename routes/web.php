@@ -19,6 +19,7 @@ Route::get('/tenders/{id}', 'TenderController@show')
     ->middlewareGroup('auth');
 
 Route::post('/tenders/{id}/approve', 'TenderController@approve')
-    ->middlewareGroup('auth');
+    ->middleware('can:approve,Tender');
+
 
 

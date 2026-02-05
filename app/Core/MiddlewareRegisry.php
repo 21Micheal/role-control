@@ -8,13 +8,14 @@ class MiddlewareRegistry
         'csrf'  => CsrfMiddleware::class,
         'role'  => RoleMiddleware::class,
         'permission' => PermissionMiddleware::class,
+        'can'   => CanMiddleware::class,
     ];
 
     protected static array $groups = [
         'web' => ['csrf'],
         'auth' => ['auth', 'csrf'],
         'guest' => ['guest', 'csrf'],
-        
+
     ];
 
     public static function resolve(string $name): MiddlewareInterface

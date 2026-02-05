@@ -4,9 +4,9 @@ class TenderRepository
 {
     public static function find(int $id): ?array
     {
-        $pdo = DB::pdo();
-
-        $stmt = $pdo->prepare("SELECT * FROM tenders WHERE id = ?");
+        $stmt = DB::pdo()->prepare(
+            "SELECT * FROM tenders WHERE id = ?"
+        );
         $stmt->execute([$id]);
 
         $tender = $stmt->fetch();
@@ -15,7 +15,7 @@ class TenderRepository
             return null;
         }
 
-        $tender['_policy'] = TenderPolicy::class;
+        $tender['_type'] = 'Tender';
 
         return $tender;
     }
